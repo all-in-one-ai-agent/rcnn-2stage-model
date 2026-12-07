@@ -87,6 +87,8 @@
 
 필요한 것: Windows, Python 3.14, (권장) NVIDIA 그래픽카드
 
+이름표와 그래프의 한글은 Windows의 맑은 고딕으로 그립니다. 다른 OS에서는 설치된 한글 글꼴(macOS: Apple SD Gothic Neo, Linux: 나눔고딕 또는 Noto Sans CJK)을 찾아 씁니다. 목록은 `face_core.py`의 `FONT_CANDIDATES`에 있습니다.
+
 ```powershell
 git clone <저장소 주소>
 cd <저장소 폴더>
