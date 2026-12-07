@@ -30,7 +30,14 @@ CURVE_PATH = MODEL_DIR / "training_curve.png"
 OUTPUT = ROOT / "output"
 EVAL_DIR = ROOT / "eval"
 IMG_EXT = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
-FONT_PATH = "C:/Windows/Fonts/malgun.ttf"
+# 이름표·그래프의 한글 글꼴. 앞에서부터 처음 찾은 파일을 쓴다(없으면 기본 글꼴이라 한글이 깨질 수 있음).
+FONT_CANDIDATES = [
+    "C:/Windows/Fonts/malgun.ttf",                              # Windows: 맑은 고딕
+    "/System/Library/Fonts/AppleSDGothicNeo.ttc",               # macOS
+    "/System/Library/Fonts/Supplemental/AppleGothic.ttf",       # macOS (구버전)
+    "/usr/share/fonts/truetype/nanum/NanumGothic.ttf",          # Linux: fonts-nanum
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",   # Linux: fonts-noto-cjk
+]
 UNKNOWN = "모름"
 CACHE_VER = 2          # 검출 방식이 바뀌면 올려서 임베딩 캐시 무효화
 TOP_K = 3              # kNN: 사람별 가장 비슷한 사진 K장의 평균
@@ -117,11 +124,20 @@ def file_sha1(path):
     return _sha_cache[key]
 
 
+def korean_font_path():
+    """FONT_CANDIDATES 중 이 PC에 있는 첫 글꼴 경로. 하나도 없으면 None."""
+    return next((f for f in FONT_CANDIDATES if Path(f).exists()), None)
+
+
 def setup_plot_font():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    plt.rcParams["font.family"] = "Malgun Gothic"
+    from matplotlib import font_manager
+    path = korean_font_path()
+    if path:   # 파일로 등록하고 그 글꼴 이름을 쓴다 → OS마다 다른 글꼴 이름을 신경 쓰지 않아도 됨
+        font_manager.fontManager.addfont(path)
+        plt.rcParams["font.family"] = font_manager.FontProperties(fname=path).get_name()
     plt.rcParams["axes.unicode_minus"] = False
     return plt
 
@@ -705,7 +721,7 @@ def draw_results(rgb, results, model, show_index=False):
     → 몸 전체(있으면) 반투명 채우기+테두리, 이름표(이름+수치). show_index=True면 번호와 얼굴 윤곽도 표시(평가 정답 지정용)"""
     fs = max(16, int(max(rgb.shape[:2]) / 55))
     try:
-        font = ImageFont.truetype(FONT_PATH, fs)
+        font = ImageFont.truetype(korean_font_path(), fs)
     except Exception:
         font = ImageFont.load_default()
     lw = max(2, fs // 8)
